@@ -8,6 +8,7 @@ main = "src/index.ts"
 # Minified build: keeps the Worker under the free-plan 1 MiB gzipped
 # script-size limit (see README-DEPLOY.md, Dec 15, 2026 addendum).
 minify = true
+workers_dev = true
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 
