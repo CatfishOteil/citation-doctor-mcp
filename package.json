@@ -1,0 +1,28 @@
+{
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "@x402/core": "2.34.0",
+    "@x402/evm": "2.34.0",
+    "@x402/extensions": "^2.34.0",
+    "@x402/mcp": "2.34.0",
+    "zod": "^4.1.8"
+  },
+  "description": "Citation Doctor hosted endpoint — remote MCP server (streamable HTTP) on Cloudflare Workers, with check_citations gated by x402 (USDC on Base, CDP Facilitator, verify -> run -> settle).",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "typescript": "^5.9.3",
+    "viem": "^2.58.13",
+    "vitest": "^3.2.4",
+    "wrangler": "4.173.1"
+  },
+  "name": "citation-doctor-hosted",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}

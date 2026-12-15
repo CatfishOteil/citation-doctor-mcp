@@ -1,0 +1,56 @@
+# Citation Doctor — hosted endpoint Worker.
+# Deploy steps live in README-DEPLOY.md. Summary: this file is committed
+# with TESTNET settings (Base Sepolia). Going to mainnet is a config swap
+# (X402_NETWORK = "base" + CDP secrets), never a code change.
+
+name = "citation-doctor-mcp"
+main = "src/index.ts"
+# Minified build: keeps the Worker under the free-plan 1 MiB gzipped
+# script-size limit (see README-DEPLOY.md, Dec 15, 2026 addendum).
+minify = true
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Custom domain (Gate 12 paper §4.1): the endpoint lives on house ground.
+# Requires the twodollarshelf.com zone to be on this Cloudflare account;
+# wrangler creates the DNS record and certificate on deploy.
+routes = [
+  { pattern = "mcp.twodollarshelf.com", custom_domain = true }
+]
+
+# Run records (terms §6): counts + purchase reference only, 24-month TTL
+# is set per-record at write time (see src/records.ts).
+# Create the namespace once:  wrangler kv namespace create RUN_RECORDS
+# then paste the returned id below.
+[[kv_namespaces]]
+binding = "RUN_RECORDS"
+id = "2e9d8e760b7248348ff7f2527a14e943"
+
+[vars]
+# TESTNET default. For production set X402_NETWORK = "base" and provide
+# CDP_API_KEY_ID / CDP_API_KEY_SECRET as secrets (below).
+X402_NETWORK = "base-sepolia"
+# Public testnet facilitator — no account, no key.
+X402_FACILITATOR_URL = "https://x402.org/facilitator"
+ENDPOINT_PUBLIC_URL = "https://mcp.twodollarshelf.com/mcp"
+
+# SECRETS — never commit real values. Set each with:
+#   wrangler secret put PAY_TO_ADDRESS      # 0x address that receives USDC (REQUIRED)
+#   wrangler secret put CDP_API_KEY_ID      # mainnet only
+#   wrangler secret put CDP_API_KEY_SECRET  # mainnet only
+#
+# PAY_TO_ADDRESS placeholder for local dev only (.dev.vars, gitignored):
+#   PAY_TO_ADDRESS=0x0000000000000000000000000000000000000000  # PLACEHOLDER — replace before any real payment test
+
+# Force zod to its CJS builds for EVERY importer. Do not remove: with
+# the full dependency graph (MCP SDK v2 + @x402/*) bundled
+# together, esbuild otherwise loads zod's ESM and CJS copies side by
+# side and zod's own circular module init leaves ZodLazy uninitialized
+# when @modelcontextprotocol/core's schemas call z.lazy() — the Worker
+# dies at startup with "ZodLazy is not a constructor" under workerd.
+# A single CJS copy initializes in Node order and boots cleanly.
+# Bisected and verified with wrangler dev probes, Dec 14, 2026.
+[alias]
+"zod" = "./node_modules/zod/index.cjs"
+"zod/v3" = "./node_modules/zod/v3/index.cjs"
+"zod/v4" = "./node_modules/zod/v4/index.cjs"
