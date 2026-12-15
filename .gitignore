@@ -1,0 +1,4 @@
+node_modules/
+dist-bundle/
+.dev.vars
+.wrangler/
